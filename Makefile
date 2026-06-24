@@ -2,7 +2,7 @@ ifeq ($(OS),Windows_NT)
     CC = gcc
     CFLAGS = -Wall -Wextra -O2
     LIBS = -lws2_32 -lbcrypt
-    RM = del /Q /F
+    RM = cmd /C del /Q /F
     EXT = .exe
 else
     CC = gcc
@@ -23,6 +23,10 @@ CLIENT = client$(EXT)
 
 all: $(SERVER) $(CLIENT)
 
+server: $(SERVER)
+
+client: $(CLIENT)
+
 $(SERVER): $(SERVER_SRC) $(HEADERS)
 	$(CC) $(CFLAGS) -o $@ $(SERVER_SRC) $(LIBS)
 
@@ -30,7 +34,7 @@ $(CLIENT): $(CLIENT_SRC) $(HEADERS)
 	$(CC) $(CFLAGS) -o $@ $(CLIENT_SRC) $(LIBS)
 
 clean:
-	$(RM) $(SERVER) $(CLIENT)
+	-$(RM) $(SERVER) $(CLIENT)
 
 help:
 	@echo "Available targets:"
@@ -40,4 +44,4 @@ help:
 	@echo "  clean    - Remove compiled files"
 	@echo "  help     - Show this help message"
 
-.PHONY: all clean help
+.PHONY: all server client clean help

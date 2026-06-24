@@ -1,0 +1,24 @@
+# Build outputs
+server
+server.exe
+client
+client.exe
+*.o
+*.obj
+
+# Runtime transfer artifacts
+received_*
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

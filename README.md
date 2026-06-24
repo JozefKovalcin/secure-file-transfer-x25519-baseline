@@ -1,155 +1,123 @@
-# Zabezpeceny prenos suborov cez TCP
+# Secure TCP File Transfer
 
-Tento projekt implementuje system pre zabezpeceny prenos suborov cez TCP/IP siet s vyuzitim modernej kryptografie a pokrocilych bezpecnostnych prvkov. Program zabezpecuje end-to-end sifrovanie s autentizaciou, perfect forward secrecy, a rotaciu klucov pocas prenosu.
+This project is a C implementation of an encrypted client-server file transfer tool over TCP. It was developed as part of a bachelor's degree project and focuses on practical networking, authenticated encryption, password-based key derivation, ephemeral key exchange, key rotation, and cross-platform support.
 
-## Bezpecnostne prvky
+The implementation is intended as an academic and portfolio project. It demonstrates security engineering concepts, but it has not been independently audited and should not be treated as production cryptography.
 
-### Sifrovanie a autentizacia
-- ChaCha20-Poly1305 pre sifrovanie s autentizaciou
-- Unikatny nonce pre kazdy blok dat
-- MAC (Message Authentication Code) pre integritu dat
-- Kontrola podvrhnutia alebo upravy dat
+## Features
 
-### Manazment klucov
-- Argon2id pre bezpecne odvodenie klucov z hesiel
-- Ephemeral Diffie-Hellman (X25519) pre perfect forward secrecy
-- Automaticka rotacia klucov pocas dlhych prenosov
-- Validacia synchronizacie klucov medzi klientom a serverom
+- TCP client-server file transfer.
+- Password-based authentication using Argon2.
+- Ephemeral X25519 key exchange for session setup.
+- ChaCha20-Poly1305 authenticated encryption for transferred file chunks.
+- Unique nonce handling per encrypted block.
+- Key validation and coordinated key rotation during long transfers.
+- Timeout, keepalive, retry, and acknowledgement handling in the networking layer.
+- Cross-platform support for Linux and Windows with GCC/MinGW.
 
-### Sietova bezpecnost
-- Timeouty pre vsetky sietove operacie
-- Detekcia odpojenia pomocou keepalive
-- Kontrola velkosti blokov proti preteceniu
-- Spolahlivy prenos s retransmisiou
-- Synchronizacia a potvrdenia prenosov pomocou custom protokolu
+## Tech Stack
 
-## Architektura systemu
+- Language: C
+- Crypto library: Monocypher 4.0.2, included in the repository
+- Networking: TCP sockets
+- Linux dependencies: GCC, Make, pthread
+- Windows dependencies: MinGW, Winsock2, BCrypt
 
-### Client-Server Model
-- Klient iniciuje spojenie a autenizaciu
-- Server overuje identitu klienta a prijima sifrovane subory
-- Obe strany spolupracuju na zabezpeceni komunikacie
+## Repository Structure
 
-### Hlavne komponenty
-
-#### Server (`server.c`)
-- Pocuva na TCP porte 8080
-- Autentizuje prichadzajuce spojenia
-- Desifruje a overuje prijate data
-- Uklada subory s prefixom "received_"
-- Synchronizuje rotaciu klucov s klientom
-
-#### Klient (`client.c`)
-- Zobrazuje dostupne lokalne subory
-- Sifruje a fragmentuje subory na bloky
-- Synchronizuje rotaciu klucov so serverom
-- Zobrazuje progres prenosu
-
-#### Sietova vrstva (`siete.c`, `siete.h`)
-- Sprava TCP spojeni
-- Synchronizacia komunikacie
-- Obsluha timeoutov a chyb
-- Platformovo nezavisla implementacia
-
-#### Kryptograficke funkcie (`crypto_utils.c`, `crypto_utils.h`)
-- Generovanie nahodnych hodnot
-- Derivacia a rotacia klucov
-- X25519 key exchange
-- Validacia klucov
-- Generovanie a verifikacia MAC tagov
-
-## Poziadavky
-
-- C kompilator (GCC/MinGW)
-- Monocypher 4.0.2
-- Make
-
-## Kompilacia
-
-```bash
-# Linux
-make all
-
-# Windows (MinGW)
-mingw32-make all alebo .\build.bat
+```text
+client.c          Client entry point and file sending flow
+server.c          Server entry point and file receiving flow
+siete.c/.h        Socket setup, reliable send/receive helpers, protocol sync
+crypto_utils.c/.h Key derivation, random bytes, key rotation, session helpers
+platform.c/.h     Cross-platform random generation and password input helpers
+constants.h       Protocol, crypto, timeout, and buffer constants
+errors.h          Centralized error messages
+monocypher.c/.h   Embedded Monocypher dependency
+Makefile          Linux/MinGW build targets
+build.bat         Windows build helper
+history.md        Original development changelog
 ```
 
-## Pouzitie
+## Build
 
-### Spustenie servera:
+### Linux
+
+```bash
+make all
+```
+
+### Windows with MinGW
+
+```powershell
+mingw32-make all
+```
+
+or:
+
+```powershell
+.\build.bat
+```
+
+Useful targets:
+
+```bash
+make server
+make client
+make clean
+make help
+```
+
+## Run
+
+Start the server in one terminal:
+
 ```bash
 ./server
 ```
 
-### Spustenie klienta:
+Start the client in another terminal:
+
 ```bash
 ./client
 ```
 
-## Priebeh komunikacie:
+The client asks for the server IP address, port, password, and file name. The server asks for the matching password and writes received files with the `received_` prefix.
 
-1. **Vytvorenie zabezpeceneho spojenia**:
-   - Klient a server si vymenia ephemeral kluce
-   - Vygeneruje sa spolocne tajomstvo pomocou X25519
-   - Vytvori sa session kluc pre dane spojenie
+On Windows, run `server.exe` and `client.exe`.
 
-2. **Autentizacia**:
-   - Klient vygeneruje nahodnu sol
-   - Uzivatelia zadaju heslo na oboch stranach
-   - Obe strany odvodia rovnaky kluc pomocou Argon2
-   - Prebehne validacia zhody klucov
+## Protocol Overview
 
-3. **Prenos suboru**:
-   - Klient zobrazi dostupne lokalne subory
-   - Pouzivatel vyberie subor na prenos
-   - Subor je fragmentovany na bloky
-   - Kazdy blok je samostatne sifrovany s unikatnym nonce
-   - Server overuje integritu a desifruje bloky
-   - Prijaty subor je ulozeny s prefixom "received_"
+1. The client connects to the server over TCP.
+2. Both sides establish an encrypted session using ephemeral X25519 keys.
+3. A password-derived master key is created with Argon2 and validated on both sides.
+4. The client splits the selected file into chunks.
+5. Each chunk is encrypted and authenticated with ChaCha20-Poly1305.
+6. The server verifies, decrypts, and writes each chunk to disk.
+7. Long transfers trigger coordinated key rotation after a configured number of blocks.
 
-4. **Rotacia klucov**:
-   - Po stanovenom pocte blokov sa iniciuje rotacia
-   - Obe strany synchronne odvodia novy kluc
-   - Prebehne validacia spravnosti rotacie
-   - Prenos pokracuje s novym klucom
+## Security Notes
 
-## Bezpecnostne vlastnosti
+- This is an educational implementation, not an audited secure file transfer product.
+- Do not reuse this protocol in production without professional review.
+- Debug printing of raw cryptographic material is disabled by default. Compile with `-DCRYPTO_DEBUG` only when intentionally inspecting internals in a safe local environment.
+- Received files and compiled binaries are ignored by Git.
 
-### Perfect Forward Secrecy
-- Kompromitacia dlhodobeho kluca neohrozuje minule prenosy
-- Kazde spojenie pouziva nove nahodne kluce
-- Historia komunikacie je chranena aj pri ziskani aktualnych klucov
+## What This Demonstrates
 
-### Ochrana integrity dat
-- Autentizacia pomocou zdielaneho hesla
-- Validacia integrity pomocou MAC
-- Overovanie synchronizacie klucov
+- Low-level socket programming in C.
+- Careful handling of partial sends/receives and network timeouts.
+- Practical use of authenticated encryption and key derivation APIs.
+- Cross-platform abstractions for networking, randomness, and password input.
+- Structuring a C project into focused modules instead of keeping all logic in one file.
 
-## Chybove stavy
+## Limitations
 
-Program obsahuje robustnu detekciu a spracovanie chyb:
-- Timeout pri sietovych operaciach
-- Neuspesna autentizacia
-- Corrupted alebo manipulovane data
-- Neuspesna synchronizacia klucov
-- Chyby pri praci so subormi
+- Single-client flow; the server is not designed for concurrent clients.
+- No resume support for interrupted transfers.
+- No GUI.
+- The custom protocol is suitable for learning and demonstration, not production deployment.
 
-## Bezpecnostne poznamky
+## License
 
-1. Vsetky citlive data su okamzite vymazane z pamate po pouziti
-
-2. Pravidelna rotacia klucov:
-   - Limituje mnozstvo dat sifrovanych jednym klucom
-   - Poskytuje post-compromise security
-   - Synchronne prebieha na oboch stranach
-
-## Vycistenie projektu
-
-```bash
-# Linux
-make clean
-
-# Windows
-mingw32-make clean
-```
-
+No license file is currently included. Treat the code as all rights reserved unless a license is added.

@@ -29,7 +29,7 @@
 #include "platform.h"   // Pre funkcie specificke pre operacny system
 
 // Pomocne funkcie
-void print_hex(const char *label, uint8_t *data, int len); // Vypise data v citatelnej forme pre kontrolu
+void print_hex(const char *label, uint8_t *data, int len); // Prints only when compiled with CRYPTO_DEBUG
 
 // Zakladne kryptograficke funkcie
 void generate_random_bytes(uint8_t *buffer, size_t size); // Vytvori bezpecne nahodne cisla

@@ -33,6 +33,7 @@
 // Pouziva sa pri ladeni a kontrole
 void print_hex(const char *label, uint8_t *data, int len)
 {
+#ifdef CRYPTO_DEBUG
     // Kazdy bajt je zobrazeny ako dve hexadecimalne cislice
     printf("%s", label);
     for (int i = 0; i < len; i++)
@@ -40,6 +41,11 @@ void print_hex(const char *label, uint8_t *data, int len)
         printf("%02x", data[i]); // %02x zobrazi cislo ako 2 hexadecimalne znaky s nulou na zaciatku
     }
     printf("\n");
+#else
+    (void)label;
+    (void)data;
+    (void)len;
+#endif
 }
 
 // Generovanie kryptograficky bezpecnych nahodnych cisel

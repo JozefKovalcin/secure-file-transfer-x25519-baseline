@@ -441,13 +441,7 @@ int main()
             memcpy(previous_key, session_key, KEY_SIZE);
             rotate_key(session_key, previous_key, rotation_nonce);
 
-            // Vypis novy relacny kluc
-            printf("New session key: ");
-            for (int i = 0; i < KEY_SIZE; i++)
-            {
-                printf("%02x", session_key[i]);
-            }
-            printf("\n");
+            print_hex("New session key: ", session_key, KEY_SIZE);
 
             // Generovanie a odoslanie validacie kluca
             uint8_t validation[VALIDATION_SIZE];
