@@ -5,14 +5,31 @@ client
 client.exe
 *.o
 *.obj
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
 
 # Runtime transfer artifacts
 received_*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
 
 # Logs and temporary files
 *.log
 *.tmp
 *.temp
+*.bak
+*.orig
 
 # Editor and OS files
 .vscode/

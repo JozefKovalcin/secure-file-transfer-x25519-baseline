@@ -1,8 +1,16 @@
-# Secure TCP File Transfer
+# Secure TCP File Transfer X25519 Baseline
 
-This project is a C implementation of an encrypted client-server file transfer tool over TCP. It was developed as part of a bachelor's degree project and focuses on practical networking, authenticated encryption, password-based key derivation, ephemeral key exchange, key rotation, and cross-platform support.
+[![C Build](https://github.com/JozefKovalcin/secure-file-transfer-x25519-baseline/actions/workflows/ci.yml/badge.svg)](https://github.com/JozefKovalcin/secure-file-transfer-x25519-baseline/actions/workflows/ci.yml)
 
-The implementation is intended as an academic and portfolio project. It demonstrates security engineering concepts, but it has not been independently audited and should not be treated as production cryptography.
+This repository is a C implementation of an encrypted client-server file transfer tool over TCP. It is presented as the baseline comparison project for [secure-file-transfer-sake](https://github.com/JozefKovalcin/secure-file-transfer-sake), using ephemeral X25519 key exchange, Argon2 password-based key derivation, and ChaCha20-Poly1305 authenticated encryption.
+
+The implementation is an academic implementation and portfolio project. It demonstrates secure communication concepts, but it has not been independently audited and should not be treated as production cryptographic software.
+
+## Relationship to secure-file-transfer-sake
+
+This project is the baseline/asymmetric-key version. It uses ephemeral X25519 key exchange during session setup.
+
+The SAKE repository is the symmetric-key authenticated exchange version. It explores a SAKE-inspired challenge-response flow and forward-security-oriented key-chain evolution. The two repositories are useful side by side because they show different approaches to authenticated session establishment and encrypted transfer design.
 
 ## Features
 
@@ -96,27 +104,27 @@ On Windows, run `server.exe` and `client.exe`.
 6. The server verifies, decrypts, and writes each chunk to disk.
 7. Long transfers trigger coordinated key rotation after a configured number of blocks.
 
-## Security Notes
+## Security Notes and Limitations
 
-- This is an educational implementation, not an audited secure file transfer product.
+- This is an academic implementation and portfolio project, not an audited secure file transfer product.
 - Do not reuse this protocol in production without professional review.
 - Debug printing of raw cryptographic material is disabled by default. Compile with `-DCRYPTO_DEBUG` only when intentionally inspecting internals in a safe local environment.
 - Received files and compiled binaries are ignored by Git.
-
-## What This Demonstrates
-
-- Low-level socket programming in C.
-- Careful handling of partial sends/receives and network timeouts.
-- Practical use of authenticated encryption and key derivation APIs.
-- Cross-platform abstractions for networking, randomness, and password input.
-- Structuring a C project into focused modules instead of keeping all logic in one file.
-
-## Limitations
-
 - Single-client flow; the server is not designed for concurrent clients.
 - No resume support for interrupted transfers.
 - No GUI.
 - The custom protocol is suitable for learning and demonstration, not production deployment.
+
+For reporting security concerns, see [SECURITY.md](SECURITY.md).
+
+## What This Demonstrates for Employers
+
+- Low-level socket programming in C.
+- Practical use of ephemeral key exchange, password-based key derivation, authenticated encryption, nonce handling, and key rotation.
+- Careful handling of partial sends/receives and network timeouts.
+- Cross-platform abstractions for networking, randomness, and password input.
+- Structuring a C project into focused modules instead of keeping all logic in one file.
+- Clear comparison between a baseline X25519 approach and the SAKE-inspired repository.
 
 ## License
 
