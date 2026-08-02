@@ -1,41 +1,34 @@
-# Historia zmien
-## 27. Januaar 2025 1.0.1
+# Changelog
 
-### Strukturalne zmeny
-- Implementacia forward secrecy pomocou Diffie–Hellman
-- rozsirenie constanths.s o chybove hlasky, IP adresu, prefix suboru, ...
+## 1.0.1 — 27 January 2025
 
-### Bezpecnostne vylepsenia
-- Rotacia klucov po kazdych x blokoch
+### Protocol and security
 
-### Sprava chyb
-- Rozsirenie mnostva chybovych sprav v programe
+- Added Diffie–Hellman-based forward secrecy.
+- Added configurable key rotation after a defined number of blocks.
 
-  
-## 19. December 2024 1.0.0
+### Reliability
 
-### Strukturalne zmeny
-- Vytvorenie novych suborov:
-  - crypto_utils.h a crypto_utils.c
-  - siete.h a siete.c
-  - constants.h
-- Refaktoring zdielanych funkcii a konstant zo server.c a client.c do novych modulov
-- Pridanie podpory pre Windows pomocou .bat suboru
+- Expanded centralized constants and error messages.
+- Improved network error reporting.
 
-### Bezpecnostne vylepsenia
-- Zdokonalenie derivacie klucov pre client.c aj server.c
-- Zjednotenie spravy kryptografickych materialov
+## 1.0.0 — 19 December 2024
 
-### Sprava chyb
-- Standardizacia chybovych hlaseni
-- Prechod z fprint na fprintf pre konzistentne hlasenie chyb
-- Vylepsena detekcia a sprava chyb v sietovej komunikacii
+### Architecture
 
-### Optimalizacie kodu
-- Unifikacia nazvov funkcii napriec platformami
-- Odstranenie duplicitneho kodu
-- Zlepsena organizacia zdrojoveho kodu
+- Extracted cryptographic helpers into `crypto_utils.c` and `crypto_utils.h`.
+- Extracted networking helpers into `siete.c` and `siete.h`.
+- Centralized shared values in `constants.h`.
+- Refactored shared client and server logic into focused modules.
 
-### Kompatibilita
-- Zjednotenie sietovych operacii
-- Standardizacia systemovo-specifickych volani
+### Security and reliability
+
+- Improved key derivation for the client and server.
+- Standardized management of cryptographic material.
+- Standardized error messages and corrected error-output handling.
+- Improved detection and reporting of network communication failures.
+
+### Compatibility
+
+- Added a Windows build script.
+- Standardized platform-specific networking operations.

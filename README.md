@@ -4,7 +4,7 @@
 
 This repository is a C implementation of an encrypted client-server file transfer tool over TCP. It is presented as the baseline comparison project for [secure-file-transfer-sake](https://github.com/JozefKovalcin/secure-file-transfer-sake), using ephemeral X25519 key exchange, Argon2 password-based key derivation, and ChaCha20-Poly1305 authenticated encryption.
 
-The implementation is an academic implementation and portfolio project. It demonstrates secure communication concepts, but it has not been independently audited and should not be treated as production cryptographic software.
+The implementation is academic. It has not been independently audited and should not be treated as production cryptographic software.
 
 ## Relationship to secure-file-transfer-sake
 
@@ -106,7 +106,7 @@ On Windows, run `server.exe` and `client.exe`.
 
 ## Security Notes and Limitations
 
-- This is an academic implementation and portfolio project, not an audited secure file transfer product.
+- This is an academic implementation, not an audited secure file transfer product.
 - Do not reuse this protocol in production without professional review.
 - Debug printing of raw cryptographic material is disabled by default. Compile with `-DCRYPTO_DEBUG` only when intentionally inspecting internals in a safe local environment.
 - Received files and compiled binaries are ignored by Git.
@@ -116,15 +116,6 @@ On Windows, run `server.exe` and `client.exe`.
 - The custom protocol is suitable for learning and demonstration, not production deployment.
 
 For reporting security concerns, see [SECURITY.md](SECURITY.md).
-
-## What This Demonstrates for Employers
-
-- Low-level socket programming in C.
-- Practical use of ephemeral key exchange, password-based key derivation, authenticated encryption, nonce handling, and key rotation.
-- Careful handling of partial sends/receives and network timeouts.
-- Cross-platform abstractions for networking, randomness, and password input.
-- Structuring a C project into focused modules instead of keeping all logic in one file.
-- Clear comparison between a baseline X25519 approach and the SAKE-inspired repository.
 
 ## License
 

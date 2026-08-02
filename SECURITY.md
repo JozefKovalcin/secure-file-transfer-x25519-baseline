@@ -2,7 +2,7 @@
 
 ## Project Status
 
-This repository is an academic implementation and portfolio project. It is not independently audited and should not be used as production cryptographic software.
+This repository is an academic implementation. It is not independently audited and should not be used as production cryptographic software.
 
 ## Supported Versions
 
@@ -21,7 +21,7 @@ Do not include real credentials, private keys, or exploit payloads in public iss
 
 ## Limitations
 
-- The project is intended as the X25519 baseline comparison for a portfolio project.
+- The project is intended as the X25519 baseline comparison for the SAKE implementation.
 - The code has not been independently audited.
 - The implementation should not be used to protect real production data.
 - Debug builds must not print or log cryptographic material.
